@@ -1,0 +1,12 @@
+/* ============================================================
+   STYLES ENTRY POINT
+   Import this single file in main.tsx — it loads everything
+   in the correct cascade order.
+   ============================================================ */
+
+@import './variables.css';   /* 1. Design tokens first */
+@import './base.css';        /* 2. Reset + body */
+@import './animations.css';  /* 3. Keyframes */
+@import './layout.css';      /* 4. App shell structure */
+@import './components.css';  /* 5. Reusable UI components */
+@import './modals.css';      /* 6. Modal overlay system */

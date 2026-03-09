@@ -1,0 +1,80 @@
+/* ============================================================
+   DESIGN TOKENS — All colors, spacing, typography defined here
+   Import this file first via styles/index.css
+   ============================================================ */
+
+:root {
+  /* ── Background layers ─────────────────────────── */
+  --bg-base: #f0f4f8; /* deepest background */
+  --bg-card: #ffffff; /* cards */
+  --bg-elevated: #f8fafc; /* elevated surfaces */
+  --bg-surface: #ffffff; /* modals, dropdowns */
+  --bg-hover: #e8f0fe; /* hover states */
+
+  /* ── Borders ───────────────────────────────────── */
+  --border-subtle: rgba(0, 0, 0, 0.07);
+  --border-base: rgba(0, 0, 0, 0.12);
+  --border-strong: rgba(0, 0, 0, 0.2);
+
+  /* ── Text ──────────────────────────────────────── */
+  --text-primary: #1a2236;
+  --text-secondary: #4a5568;
+  --text-muted: #94a3b8;
+  --text-inverse: #ffffff;
+
+  /* ── Status colors ─────────────────────────────── */
+  --color-available: #059669;
+  --color-available-bg: rgba(5, 150, 105, 0.08);
+  --color-available-border: rgba(5, 150, 105, 0.25);
+  --color-available-glow: rgba(5, 150, 105, 0.15);
+
+  --color-occupied: #e11d48;
+  --color-occupied-bg: rgba(225, 29, 72, 0.07);
+  --color-occupied-border: rgba(225, 29, 72, 0.25);
+  --color-occupied-glow: rgba(225, 29, 72, 0.15);
+
+  --color-cleaning: #d97706;
+  --color-cleaning-bg: rgba(217, 119, 6, 0.08);
+  --color-cleaning-border: rgba(217, 119, 6, 0.25);
+  --color-cleaning-glow: rgba(217, 119, 6, 0.15);
+
+  /* ── Brand accent ──────────────────────────────── */
+  --accent: #3b82f6;
+  --accent-light: rgba(59, 130, 246, 0.12);
+  --accent-glow: rgba(59, 130, 246, 0.2);
+
+  /* ── Typography ────────────────────────────────── */
+  --font-display: "Barlow Condensed", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* ── Spacing scale ─────────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* ── Radius ────────────────────────────────────── */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  /* ── Shadows ───────────────────────────────────── */
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-modal:
+    0 20px 60px rgba(0, 0, 0, 0.15), 0 4px 16px rgba(0, 0, 0, 0.08);
+
+  /* ── Transitions ───────────────────────────────── */
+  --transition-fast: all 0.15s ease;
+  --transition-base: all 0.25s ease;
+  --transition-spring: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ── Topbar height (used for layout calculations) ─ */
+  --topbar-height: 60px;
+  --sidebar-width: 320px;
+}
