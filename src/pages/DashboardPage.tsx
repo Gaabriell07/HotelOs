@@ -1,8 +1,6 @@
-import { useState, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useRooms } from '../hooks/useRooms'
-import { useAuthStore } from '../store/authStore'
 import { useSocket } from '../hooks/useSocket'
-import { disconnectSocket } from '../hooks/useSocket'
 import { RoomCard } from '../components/RoomCard'
 import { DetailPanel } from '../components/DetailPanel'
 import { CheckInModal } from '../components/CheckInModal'
@@ -15,10 +13,10 @@ import { es } from 'date-fns/locale'
 // ── Live clock ───────────────────────────────────────────────
 function Clock() {
   const [now, setNow] = useState(new Date())
-  useState(() => {
+  useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000)
     return () => clearInterval(t)
-  })
+  }, [])
   return (
     <div style={{ textAlign: 'right' }}>
       <div style={{ fontFamily: 'var(--font-mono)', fontSize: 22, fontWeight: 600, letterSpacing: 2 }}>
@@ -47,8 +45,8 @@ function ToastContainer({ toasts }: { toasts: { id: number; msg: string }[] }) {
 
 // ── Main page ────────────────────────────────────────────────
 export function DashboardPage() {
-  const { user, logout } = useAuthStore()
   const socket = useSocket()
+  void socket
   const { data, isLoading } = useRooms()
 
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null)
@@ -62,10 +60,6 @@ export function DashboardPage() {
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3500)
   }, [])
 
-  const handleLogout = () => {
-    disconnectSocket()
-    logout()
-  }
 
   // Group rooms by floor
   const roomsByFloor = data?.rooms.reduce<Record<number, Room[]>>((acc, room) => {
@@ -116,16 +110,6 @@ export function DashboardPage() {
 
         <div className="topbar-right">
           <Clock />
-          <div style={{ width: 1, height: 32, background: 'var(--border-subtle)' }} />
-          <div>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>{user?.name}</div>
-            <button
-              onClick={handleLogout}
-              style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
-            >
-              Cerrar sesión →
-            </button>
-          </div>
         </div>
       </header>
 

@@ -1,8 +1,11 @@
+import { useRef } from 'react'
 import { Modal, ModalHeader, ModalBody, ModalFooter } from './Modal'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { staysApi } from '../api/stays'
 import { ROOMS_QUERY_KEY } from '../hooks/useRooms'
 import { useTimer } from '../hooks/useTimer'
+import { useRoomProductsStore } from '../store/roomProductsStore'
+import { RoomProductsList } from './RoomProductsList'
 import type { Room, Stay } from '../types'
 import { format } from 'date-fns'
 
@@ -15,6 +18,9 @@ interface Props {
 
 export function CheckOutModal({ room, isOpen, onClose, onSuccess }: Props) {
   const queryClient = useQueryClient()
+  const { getTotal, clearProducts } = useRoomProductsStore()
+  // Capture stayId in a ref so onSuccess can use it even if stay becomes null
+  const stayIdRef = useRef<string | null>(null)
 
   const { data: stay } = useQuery<Stay | null>({
     queryKey: ['stay', 'active', room.id],
@@ -22,14 +28,23 @@ export function CheckOutModal({ room, isOpen, onClose, onSuccess }: Props) {
     enabled: isOpen,
   })
 
+  // Keep ref in sync
+  if (stay?.id) stayIdRef.current = stay.id
+
   const timer = useTimer(
     stay?.checkInAt ?? new Date().toISOString(),
     stay?.estimatedCheckOutAt ?? new Date().toISOString(),
   )
 
+  const consumosTotal = stay ? getTotal(stay.id) : 0
+  const roomAmount    = Number(stay?.payment?.amount ?? 0)
+  const grandTotal    = roomAmount + consumosTotal
+
   const { mutate: doCheckOut, isPending } = useMutation({
-    mutationFn: () => staysApi.checkOut(stay!.id),
+    mutationFn: () => staysApi.checkOut(stayIdRef.current!),
     onSuccess: () => {
+      const id = stayIdRef.current
+      if (id) clearProducts(id)
       queryClient.invalidateQueries({ queryKey: ROOMS_QUERY_KEY })
       queryClient.invalidateQueries({ queryKey: ['stay', 'active', room.id] })
       onSuccess(`🧹 Hab. ${room.number} en limpieza`)
@@ -99,6 +114,21 @@ export function CheckOutModal({ room, isOpen, onClose, onSuccess }: Props) {
               }}>
                 {timer.text}
               </div>
+            </div>
+
+            {/* Consumos section */}
+            <div>
+              <div className="product-section-label">
+                <i className="fas fa-receipt" style={{ marginRight: 6 }} />
+                Resumen de consumos
+              </div>
+              <RoomProductsList stayId={stay.id} roomTotal={roomAmount} readOnly />
+            </div>
+
+            {/* Grand total highlight */}
+            <div className="checkout-grand-total">
+              <span>💰 Total a cobrar</span>
+              <span className="checkout-grand-total-amount">S/ {grandTotal.toFixed(2)}</span>
             </div>
 
             <div style={{

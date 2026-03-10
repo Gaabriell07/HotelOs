@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Button } from '@heroui/react'
 import { staysApi } from '../api/stays'
 import { ROOMS_QUERY_KEY } from '../hooks/useRooms'
 import { useTimer } from '../hooks/useTimer'
+import { useRoomProductsStore } from '../store/roomProductsStore'
+import { RoomProductsList } from './RoomProductsList'
+import { AddProductModal } from './AddProductModal'
 import type { Room, Stay } from '../types'
 import { format } from 'date-fns'
 
@@ -20,8 +23,9 @@ const ROOM_TYPE_LABEL: Record<string, string> = {
   suite:  'Suite',
 }
 
-function ActiveStayInfo({ stay }: { stay: Stay }) {
+function ActiveStayInfo({ stay, onAddProduct }: { stay: Stay; onAddProduct: () => void }) {
   const timer = useTimer(stay.checkInAt, stay.estimatedCheckOutAt)
+  const consumosTotal = useRoomProductsStore((s) => s.getTotal(stay.id))
 
   return (
     <>
@@ -78,11 +82,37 @@ function ActiveStayInfo({ stay }: { stay: Stay }) {
           <div className="info-val">{stay.reservedHours}h</div>
         </div>
         <div className="info-cell">
-          <div className="info-key">Pago</div>
+          <div className="info-key">Habitación</div>
           <div className="info-val" style={{ color: 'var(--color-available)' }}>
             S/ {stay.payment?.amount ?? '—'}
           </div>
         </div>
+        {consumosTotal > 0 && (
+          <div className="info-cell">
+            <div className="info-key">Consumos</div>
+            <div className="info-val" style={{ color: 'var(--accent)' }}>
+              + S/ {consumosTotal.toFixed(2)}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Products section */}
+      <div style={{ marginBottom: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+          <div className="product-section-label" style={{ margin: 0 }}>
+            <i className="fas fa-receipt" style={{ marginRight: 6 }} />
+            Consumos de la estadía
+          </div>
+          <button
+            className="btn-add-product-inline"
+            onClick={onAddProduct}
+          >
+            <i className="fas fa-plus" />
+            Agregar
+          </button>
+        </div>
+        <RoomProductsList stayId={stay.id} />
       </div>
     </>
   )
@@ -90,6 +120,7 @@ function ActiveStayInfo({ stay }: { stay: Stay }) {
 
 export function DetailPanel({ room, onCheckIn, onCheckOut, onSuccess }: Props) {
   const queryClient = useQueryClient()
+  const [showAddProduct, setShowAddProduct] = useState(false)
 
   const { data: stay } = useQuery<Stay | null>({
     queryKey: ['stay', 'active', room.id],
@@ -139,7 +170,7 @@ export function DetailPanel({ room, onCheckIn, onCheckOut, onSuccess }: Props) {
       {/* Body */}
       <div className="detail-body">
         {room.status === 'occupied' && stay && (
-          <ActiveStayInfo stay={stay} />
+          <ActiveStayInfo stay={stay} onAddProduct={() => setShowAddProduct(true)} />
         )}
 
         {room.status === 'available' && (
@@ -177,13 +208,22 @@ export function DetailPanel({ room, onCheckIn, onCheckOut, onSuccess }: Props) {
           </button>
         )}
         {room.status === 'occupied' && (
-          <button
-            className="action-btn action-btn--warning"
-            onClick={onCheckOut}
-          >
-            <i className="fas fa-door-closed" />
-            Realizar Check-out
-          </button>
+          <>
+            <button
+              className="action-btn action-btn--add-product"
+              onClick={() => setShowAddProduct(true)}
+            >
+              <i className="fas fa-cart-plus" />
+              Agregar Consumo
+            </button>
+            <button
+              className="action-btn action-btn--warning"
+              onClick={onCheckOut}
+            >
+              <i className="fas fa-door-closed" />
+              Realizar Check-out
+            </button>
+          </>
         )}
         {room.status === 'cleaning' && (
           <button
@@ -199,6 +239,15 @@ export function DetailPanel({ room, onCheckIn, onCheckOut, onSuccess }: Props) {
           </button>
         )}
       </div>
+
+      {/* Add Product Modal */}
+      {stay && (
+        <AddProductModal
+          stayId={stay.id}
+          isOpen={showAddProduct}
+          onClose={() => setShowAddProduct(false)}
+        />
+      )}
     </>
   )
 }

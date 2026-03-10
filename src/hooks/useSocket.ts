@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { io, Socket } from 'socket.io-client'
-import { useAuthStore } from '../store/authStore'
 
 const WS_URL = import.meta.env.VITE_WS_URL || 'http://localhost:3000'
 
@@ -8,13 +7,10 @@ const WS_URL = import.meta.env.VITE_WS_URL || 'http://localhost:3000'
 let socketInstance: Socket | null = null
 
 export function useSocket() {
-  const { token } = useAuthStore()
   const [socket, setSocket] = useState<Socket | null>(null)
   const socketRef = useRef<Socket | null>(null)
 
   useEffect(() => {
-    if (!token) return
-
     // Reuse existing connection
     if (socketInstance?.connected) {
       setSocket(socketInstance)
@@ -22,8 +18,8 @@ export function useSocket() {
       return
     }
 
+    // Connect without auth token (backend auth guard removed)
     const newSocket = io(`${WS_URL}/hotel`, {
-      auth: { token: `Bearer ${token}` },
       transports: ['websocket'],
       reconnection: true,
       reconnectionAttempts: 5,
@@ -49,12 +45,12 @@ export function useSocket() {
     return () => {
       // Don't disconnect on component unmount — keep alive for app lifetime
     }
-  }, [token])
+  }, []) // no dependency on token anymore
 
   return socket
 }
 
-// Call this on logout to clean up
+// Call this if you ever need to force-disconnect
 export function disconnectSocket() {
   socketInstance?.disconnect()
   socketInstance = null

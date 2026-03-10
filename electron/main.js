@@ -1,11 +1,11 @@
 const { app, BrowserWindow, Menu } = require('electron')
 const path = require('path')
-const fs = require('fs')
 
-// Detect dev mode: if dist/index.html doesn't exist we're in dev
-const distIndex = path.join(__dirname, '../dist/index.html')
-const isDev = !fs.existsSync(distIndex)
-const VITE_DEV_SERVER_URL = 'http://localhost:5173'
+// ── Dev / Prod detection ──────────────────────────────────────
+// Use the ELECTRON_START_URL env var if set (dev mode via electron:dev script)
+// Otherwise use NODE_ENV. Never rely on dist/ folder existence.
+const isDev = process.env.NODE_ENV !== 'production'
+const VITE_DEV_SERVER_URL = process.env.ELECTRON_START_URL || 'http://localhost:5173'
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -14,40 +14,49 @@ function createWindow() {
     minWidth: 1100,
     minHeight: 700,
     title: 'HotelOS — Sistema de Recepción',
-    backgroundColor: '#f0f4f8',
-    // Fix: first click focuses window instead of firing click event
-    // This disables the "focus on first click" behavior
+    backgroundColor: '#0f172a',
     focusable: true,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
+      // Allow loading localhost resources from file:// in production
+      webSecurity: false,
     },
     autoHideMenuBar: true,
-    show: false, // Don't show until ready-to-show to avoid flash
+    show: false,
   })
 
-  // Remove menu bar completely in production
+  // Remove menu bar in production
   if (!isDev) Menu.setApplicationMenu(null)
 
-  // Fix: show window only when fully loaded — prevents unfocused state on first render
+  // Show window only when fully loaded — prevents white flash
   win.once('ready-to-show', () => {
     win.show()
-    win.focus()   // Force focus so first click registers on elements, not the window
+    win.focus()
   })
 
-  // Fix: re-focus after DevTools is opened (DevTools steals focus)
   win.webContents.on('devtools-opened', () => {
     win.focus()
     setImmediate(() => win.focus())
   })
 
   if (isDev) {
+    // Dev: load from Vite dev server
     win.loadURL(VITE_DEV_SERVER_URL)
-    // DevTools commented out — uncomment if you need to debug
+    // Uncomment to open DevTools automatically in dev mode:
     // win.webContents.openDevTools()
   } else {
+    // Prod: load built files
     win.loadFile(path.join(__dirname, '../dist/index.html'))
   }
+
+  // Handle React Router navigation in production (file:// protocol)
+  // If a route triggers a reload that tries to load a non-existent file, redirect to index.html
+  win.webContents.on('did-fail-load', (_event, _errorCode, _errorDescription, validatedURL) => {
+    if (!isDev && validatedURL && !validatedURL.startsWith('http')) {
+      win.loadFile(path.join(__dirname, '../dist/index.html'))
+    }
+  })
 }
 
 app.whenReady().then(() => {

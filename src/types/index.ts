@@ -100,6 +100,21 @@ export interface CreateRoomDto {
   pricePerHour: number
 }
 
+// ── Carta de productos ───────────────────────────────────────
+export interface RoomProduct {
+  id: string           // uuid generado en frontend
+  name: string         // ej. "Hamburguesa", "Vino tinto"
+  price: number        // precio unitario
+  quantity: number
+  addedAt: string      // ISO timestamp
+}
+
+export interface CatalogItem {
+  id: string
+  name: string
+  defaultPrice: number
+}
+
 // ── WebSocket event ───────────────────────────────────────────
 export interface RoomStatusChangedEvent {
   roomId: string

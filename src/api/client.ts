@@ -18,16 +18,8 @@ apiClient.interceptors.request.use((config) => {
   return config
 })
 
-// ── Response interceptor: handle 401 ─────────────────────────
+// ── Response interceptor ─────────────────────────────────────
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      // Token expired or invalid — clear storage and redirect to login
-      localStorage.removeItem('hotel_token')
-      localStorage.removeItem('hotel_user')
-      window.location.href = '/login'
-    }
-    return Promise.reject(error)
-  },
+  (error) => Promise.reject(error),
 )
